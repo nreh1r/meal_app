@@ -12,6 +12,7 @@ func (app *Application) Routes() http.Handler {
 	router.Handler(http.MethodGet, "/meals", http.HandlerFunc(app.GetMeals))
 	router.Handler(http.MethodPost, "/meals", http.HandlerFunc(app.CreateMeal))
 	router.Handler(http.MethodGet, "/ingredients", http.HandlerFunc(app.GetIngredients))
+	router.Handler(http.MethodPost, "/selection", http.HandlerFunc(app.SelectMeals))
 
-	return router
+	return CORSMiddleware(router)
 }

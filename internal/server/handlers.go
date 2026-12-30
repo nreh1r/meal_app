@@ -9,6 +9,7 @@ import (
 
 	"github.com/nreh1r/meal_app/internal/dto"
 	"github.com/nreh1r/meal_app/internal/meals"
+	"github.com/nreh1r/meal_app/internal/notifications"
 )
 
 func (app *Application) GetMeals(w http.ResponseWriter, r *http.Request) {
@@ -90,4 +91,29 @@ func (app *Application) GetIngredients(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(dto.IngredientsResponse{Ingredients: ingredientsToSend})
+}
+
+func (app *Application) SelectMeals(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
+	var requestBody dto.SelectMealsRequest
+	err := json.NewDecoder(r.Body).Decode(&requestBody)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	selectedMealsData, err := app.MealStore.GetIngredientsForSelectedMeals(r.Context(), requestBody.Meals)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	selectedMeals, err := app.MealStore.All(r.Context())
+
+	app.Logger.Info(fmt.Sprintf("Selected meals: %+v", selectedMealsData))
+	for meal, ingredients := range selectedMealsData {
+		app.Logger.Info(fmt.Sprintf("%d: %d", meal, len(ingredients)))
+	}
+	app.NotificationProvider.SendNotification(notifications.Notification{Message: GenerateMealsMessage(selectedMeals, selectedMealsData)})
 }

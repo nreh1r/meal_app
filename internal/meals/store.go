@@ -135,3 +135,41 @@ func (s *Store) GetIngredients(ctx context.Context, mealId int64) ([]*Ingredient
 
 	return ingredients, nil
 }
+
+func (s *Store) GetIngredientsForSelectedMeals(ctx context.Context, mealIds []int64) (map[int64][]*Ingredient, error) {
+	mealMap := make(map[int64][]*Ingredient)
+	if len(mealIds) == 0 {
+		return mealMap, nil
+	}
+
+	args := make([]any, len(mealIds))
+	for i, mealId := range mealIds {
+		args[i] = mealId
+	}
+
+	res, err := s.db.QueryContext(ctx, BuildQueryForSelectedMeals(len(mealIds)), args...)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Close()
+
+	for res.Next() {
+		var mealId int64
+		ingredient := &Ingredient{}
+		err := res.Scan(&ingredient.Name, &ingredient.Quantity, &ingredient.QuantityType, &ingredient.IsSpice, &mealId)
+		if err != nil {
+			return nil, err
+		}
+
+		if ingredientSlice, ok := mealMap[mealId]; ok {
+			mealMap[mealId] = append(ingredientSlice, ingredient)
+		} else {
+			mealMap[mealId] = []*Ingredient{ingredient}
+		}
+	}
+	if err := res.Err(); err != nil {
+		return nil, err
+	}
+
+	return mealMap, nil
+}

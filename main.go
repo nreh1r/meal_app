@@ -12,6 +12,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
 	"github.com/nreh1r/meal_app/internal/meals"
+	"github.com/nreh1r/meal_app/internal/notifications"
 	"github.com/nreh1r/meal_app/internal/server"
 )
 
@@ -27,8 +28,9 @@ func main() {
 	logger.Debug("Connected to Database")
 
 	app := &server.Application{
-		Logger:    logger,
-		MealStore: meals.NewStore(db),
+		Logger:               logger,
+		MealStore:            meals.NewStore(db),
+		NotificationProvider: &notifications.NtfyProvider{Endpoint: envOr("NOTIFICATION_ENDPOINT", "")},
 	}
 
 	srv := http.Server{

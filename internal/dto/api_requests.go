@@ -11,3 +11,7 @@ type CreateMealRequest struct {
 	Name        string       `json:"name"`
 	Ingredients []Ingredient `json:"ingredients"`
 }
+
+type SelectMealsRequest struct {
+	Meals []int64 `json:"meals"`
+}

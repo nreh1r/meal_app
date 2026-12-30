@@ -48,3 +48,22 @@ export async function getIngredients(mealId: number): Promise<Ingredient[]> {
     
     return data.ingredients
 }
+
+export async function submitSelectedMeals(meals: number[]): Promise<void> {
+
+    const res = await fetch("http://localhost:8000/selection",
+        {
+            method: "POST",
+            body: JSON.stringify({ meals }),
+            cache: "no-store",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        }
+    )
+
+    const data = await res.json()
+    console.log(data)
+
+    console.log(`Meals Submitted: ${meals}`)
+}
